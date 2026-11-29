@@ -62,6 +62,9 @@ public class PoseRenderHandler {
             model.beginItemInLeftArm();
             movedToLeftArm = true;
         }
+        // アイテムは右腕（左手のときは左腕の値を入れた右腕）を基準に描かれる。その腕の向きを覚えておく（ひねる軸）
+        FlippedItemRenderer.setArmDirection(model.bipedRightArm.rotateAngleX, model.bipedRightArm.rotateAngleY,
+                model.bipedRightArm.rotateAngleZ);
         savedRenderer = RenderManager.instance.itemRenderer;
         RenderManager.instance.itemRenderer = flippedRenderer;
     }
@@ -81,6 +84,7 @@ public class PoseRenderHandler {
     }
 
     private void restore() {
+        FlippedItemRenderer.clearArmDirection();
         if (savedRenderer != null) {
             RenderManager.instance.itemRenderer = savedRenderer;
             savedRenderer = null;

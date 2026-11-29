@@ -53,6 +53,9 @@ public final class PoseConfig {
     public static final float DEFAULT_ITEM_GRIP_U = 0.1875F;
     public static final float DEFAULT_ITEM_GRIP_V = 0.8125F;
     public static final float DEFAULT_ITEM_TILT = -40F;
+    /** アイテムを、手を通り腕に沿う線を軸にひねる角度（度。手首を捻る動き）。 */
+    public static float itemTwistDeg = 0F;
+    public static final float DEFAULT_ITEM_TWIST = 0F;
     public static final float ITEM_TILT_MIN = -180F;
     public static final float ITEM_TILT_MAX = 180F;
 
@@ -113,6 +116,7 @@ public final class PoseConfig {
         config.get("general", "itemGripU", (double) DEFAULT_ITEM_GRIP_U).set(itemGripU);
         config.get("general", "itemGripV", (double) DEFAULT_ITEM_GRIP_V).set(itemGripV);
         config.get("general", "itemTiltDeg", (double) DEFAULT_ITEM_TILT).set(itemTiltDeg);
+        config.get("general", "itemTwistDeg", (double) DEFAULT_ITEM_TWIST).set(itemTwistDeg);
         config.save();
     }
 
@@ -146,12 +150,15 @@ public final class PoseConfig {
         itemGripV = Poses.clamp((float) config.get("general", "itemGripV", (double) DEFAULT_ITEM_GRIP_V,
                 "手に持たせる点の位置。テクスチャの上端から何割の所か（0〜1）").getDouble(DEFAULT_ITEM_GRIP_V), 0F, 1F);
         net.minecraftforge.common.config.Property tiltProp = config.get("general", "itemTiltDeg", (double) DEFAULT_ITEM_TILT,
-                "アイテムを手を中心に回す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ");
-        tiltProp.comment = "アイテムを手を中心に回す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ";
+                "アイテムを手を中心に、絵の面の中で倒す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ");
+        tiltProp.comment = "アイテムを手を中心に、絵の面の中で倒す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ";
         if (tiltProp.getDouble(DEFAULT_ITEM_TILT) == 40D) {
             tiltProp.set((double) DEFAULT_ITEM_TILT); // 0.9.2 までの初期値（内側へ40°）を新しい初期値に置き換え
         }
         itemTiltDeg = Poses.clamp((float) tiltProp.getDouble(DEFAULT_ITEM_TILT), ITEM_TILT_MIN, ITEM_TILT_MAX);
+        itemTwistDeg = Poses.clamp((float) config.get("general", "itemTwistDeg", (double) DEFAULT_ITEM_TWIST,
+                "アイテムを、手を通り腕に沿う線を軸にひねる角度（度。手首を捻る動き。−180〜180）").getDouble(DEFAULT_ITEM_TWIST),
+                ITEM_TILT_MIN, ITEM_TILT_MAX);
 
         config.addCustomCategoryComment("adjust",
                 "調整画面（選択画面の「調整」ボタン）で変える値。単位はスキンのピクセル（16 = 1ブロック）"

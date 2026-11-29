@@ -39,4 +39,5 @@ playerpose.adjust.itemTitle=Held item (hand raised)
 playerpose.adjust.itemNote=Only on your screen
 playerpose.adjust.itemU=Grip (horizontal)
 playerpose.adjust.itemV=Grip (vertical)
-playerpose.adjust.itemTilt=Rotation
+playerpose.adjust.itemTilt=Tilt
+playerpose.adjust.itemTwist=Twist

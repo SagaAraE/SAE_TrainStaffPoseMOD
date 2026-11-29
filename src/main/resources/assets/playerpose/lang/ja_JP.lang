@@ -39,4 +39,5 @@ playerpose.adjust.itemTitle=手上げで持つアイテム
 playerpose.adjust.itemNote=自分の画面だけに効きます
 playerpose.adjust.itemU=根元の位置（横）
 playerpose.adjust.itemV=根元の位置（縦）
-playerpose.adjust.itemTilt=回す角度
+playerpose.adjust.itemTilt=倒す角度
+playerpose.adjust.itemTwist=ひねる角度
