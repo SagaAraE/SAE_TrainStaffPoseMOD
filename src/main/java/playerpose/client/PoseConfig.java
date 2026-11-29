@@ -45,17 +45,17 @@ public final class PoseConfig {
     public static final float CAMERA_HEIGHT_MAX = 1.0F;
 
     /** アイテムの絵で手に持たせる点（根元）の位置。テクスチャの左端から何割の所か（0〜1）。自分の画面だけに効く */
-    public static float itemGripU = 0.1875F;
+    public static float itemGripU = 0.15F;
     /** 根元の位置。テクスチャの上端から何割の所か（0〜1）。 */
-    public static float itemGripV = 0.8125F;
+    public static float itemGripV = 1.0F;
     /** アイテムを手を中心に回す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ。 */
-    public static float itemTiltDeg = -40F;
-    public static final float DEFAULT_ITEM_GRIP_U = 0.1875F;
-    public static final float DEFAULT_ITEM_GRIP_V = 0.8125F;
-    public static final float DEFAULT_ITEM_TILT = -40F;
+    public static float itemTiltDeg = 23F;
+    public static final float DEFAULT_ITEM_GRIP_U = 0.15F;
+    public static final float DEFAULT_ITEM_GRIP_V = 1.0F;
+    public static final float DEFAULT_ITEM_TILT = 23F;
     /** アイテムを、手を通り腕に沿う線を軸にひねる角度（度。手首を捻る動き）。 */
-    public static float itemTwistDeg = 0F;
-    public static final float DEFAULT_ITEM_TWIST = 0F;
+    public static float itemTwistDeg = 56F;
+    public static final float DEFAULT_ITEM_TWIST = 56F;
     public static final float ITEM_TILT_MIN = -180F;
     public static final float ITEM_TILT_MAX = 180F;
 
@@ -144,6 +144,7 @@ public final class PoseConfig {
         net.minecraftforge.common.config.ConfigCategory general = config.getCategory("general");
         general.remove("itemFlipPivotU");
         general.remove("itemPivotV");
+        migrateOldItemDefaults(general);
         itemGripU = Poses.clamp((float) config.get("general", "itemGripU", (double) DEFAULT_ITEM_GRIP_U,
                 "手上げ・側面監視（手上げ）で手に持たせる点（旗なら棒の根元）の位置。テクスチャの左端から何割の所か（0〜1）。"
                         + "調整画面でも変えられます（自分の画面だけに効く）").getDouble(DEFAULT_ITEM_GRIP_U), 0F, 1F);
@@ -152,9 +153,6 @@ public final class PoseConfig {
         net.minecraftforge.common.config.Property tiltProp = config.get("general", "itemTiltDeg", (double) DEFAULT_ITEM_TILT,
                 "アイテムを手を中心に、絵の面の中で倒す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ");
         tiltProp.comment = "アイテムを手を中心に、絵の面の中で倒す角度（度）。マイナスで外側（腕の向き）へ、プラスで内側へ";
-        if (tiltProp.getDouble(DEFAULT_ITEM_TILT) == 40D) {
-            tiltProp.set((double) DEFAULT_ITEM_TILT); // 0.9.2 までの初期値（内側へ40°）を新しい初期値に置き換え
-        }
         itemTiltDeg = Poses.clamp((float) tiltProp.getDouble(DEFAULT_ITEM_TILT), ITEM_TILT_MIN, ITEM_TILT_MAX);
         itemTwistDeg = Poses.clamp((float) config.get("general", "itemTwistDeg", (double) DEFAULT_ITEM_TWIST,
                 "アイテムを、手を通り腕に沿う線を軸にひねる角度（度。手首を捻る動き。−180〜180）").getDouble(DEFAULT_ITEM_TWIST),
@@ -191,6 +189,37 @@ public final class PoseConfig {
         if (config.hasChanged()) {
             config.save();
         }
+    }
+
+    /**
+     * 以前の版の初期値のまま残っているアイテムの持ち方を、新しい初期値に置き換える。
+     * ・0.9.2 まで：itemTiltDeg = 40（根元の設定はまだ無い）
+     * ・0.9.31 / 0.9.32：根元 0.1875・0.8125、倒す -40、ひねる 0（ひねるは 0.9.31 には無い）
+     * 自分で変えた値は残す。
+     */
+    private static void migrateOldItemDefaults(net.minecraftforge.common.config.ConfigCategory general) {
+        boolean hasGrip = general.containsKey("itemGripU") || general.containsKey("itemGripV");
+        double tilt = general.containsKey("itemTiltDeg") ? general.get("itemTiltDeg").getDouble(0D) : Double.NaN;
+        boolean old;
+        if (!hasGrip) {
+            old = !general.containsKey("itemTiltDeg") || tilt == 40D;
+        } else {
+            double u = general.containsKey("itemGripU") ? general.get("itemGripU").getDouble(0D) : 0.1875D;
+            double v = general.containsKey("itemGripV") ? general.get("itemGripV").getDouble(0D) : 0.8125D;
+            double twist = general.containsKey("itemTwistDeg") ? general.get("itemTwistDeg").getDouble(0D) : 0D;
+            old = near(u, 0.1875D) && near(v, 0.8125D) && near(tilt, -40D) && near(twist, 0D);
+        }
+        if (!old) {
+            return;
+        }
+        general.remove("itemGripU");
+        general.remove("itemGripV");
+        general.remove("itemTiltDeg");
+        general.remove("itemTwistDeg");
+    }
+
+    private static boolean near(double a, double b) {
+        return Math.abs(a - b) < 1e-4D;
     }
 
     private static void applyMirroredItemPoses(String list) {
