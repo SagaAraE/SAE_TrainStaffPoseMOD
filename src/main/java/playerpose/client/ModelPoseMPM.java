@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import noppes.mpm.client.model.ModelMPM;
 import noppes.mpm.constants.EnumAnimation;
+import playerpose.common.Poses;
 import playerpose.pose.PoseDefinition;
 import playerpose.pose.PoseMath;
 import playerpose.pose.PoseRegistry;
@@ -68,6 +69,9 @@ public class ModelPoseMPM extends ModelMPM {
         PoseDefinition def = PoseRegistry.get(pose);
         if (def == null) {
             return;
+        }
+        if (pose == Poses.STAND && RtmCompat.isInDriverSeat(entity)) {
+            def = PoseRegistry.getStandDriver(); // 運転台では両腕を前へ伸ばす
         }
         boolean riding = entity.ridingEntity != null;
         applyPose(def, limbSwing, limbSwingAmount, riding);

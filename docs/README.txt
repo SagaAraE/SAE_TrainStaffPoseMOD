@@ -64,6 +64,8 @@
   3  左側面監視（手上げ）
   4  左側面監視
   5  起立                  （歩くと、腕と脚が動きます）
+                            RTM の運転台に座っているときは、両腕を前へ
+                            少し上げて（15°）、やや内側（5°）へ向けます
   6  右側面監視
   7  右側面監視（手上げ）
   8  扉抑え（右手上げ）
@@ -140,7 +142,8 @@
   doorHold / sideWatch / sideWatchRaise / raiseHand / stand
       各ポーズの角度（"X,Y,Z" の度数）。
       doorHold = 8 扉抑え（右手上げ）、sideWatch = 4 左側面監視、
-      sideWatchRaise = 3 左側面監視（手上げ）、raiseHand = 9 右手上げ、stand = 5 起立。
+      sideWatchRaise = 3 左側面監視（手上げ）、raiseHand = 9 右手上げ、stand = 5 起立、
+      standDriver = 5 起立（RTM の運転台に座っているとき）。
       反対向き（2・6・7・1）は左右反転で自動的に作られます。
   mirroredItemPoses   アイテムを上げた手に持ち、絵を反転するポーズ番号
   itemGripU / itemGripV / itemTiltDeg / itemTwistDeg

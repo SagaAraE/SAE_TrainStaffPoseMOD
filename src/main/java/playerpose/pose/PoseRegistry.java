@@ -64,6 +64,17 @@ public final class PoseRegistry {
     }
 
     /**
+     * 起立（運転台）：RTM の運転台に座っているときの起立。両腕を前へ15°上げ、5°ずつ内側へ向ける
+     * （右腕は左へ、左腕は右へ）。腕は歩いても振れない。
+     */
+    public static PoseDefinition defaultStandDriver() {
+        return new PoseDefinition()
+                .set(PoseDefinition.RIGHT_ARM, -15F, 0F, -5F)
+                .set(PoseDefinition.LEFT_ARM, -15F, 0F, 5F)
+                .swing(PoseDefinition.RIGHT_LEG, PoseDefinition.LEFT_LEG);
+    }
+
+    /**
      * 側面監視（手上げ）（左）：側面監視と同じく上半身を左へ20°傾け、傾いた側の左手を上げる。
      * 腕の角度は、傾きを打ち消して周りから見て手上げと同じ高さになるようにしている
      * （体に対して -160° ＋ 傾き 20° ＝ 見た目 140°）。
@@ -96,6 +107,18 @@ public final class PoseRegistry {
         DEFS[STAND] = st;
         DEFS[SIDE_WATCH_RAISE_LEFT] = watchRaise;
         DEFS[SIDE_WATCH_RAISE_RIGHT] = watchRaise.mirror();
+    }
+
+    private static PoseDefinition standDriver = defaultStandDriver();
+
+    /** 起立（運転台）の角度を登録する。歩くと振れる部位の指定は初期値のものを使う。 */
+    public static synchronized void setStandDriver(PoseDefinition def) {
+        standDriver = defaultStandDriver().withAnglesOf(def);
+    }
+
+    /** 運転台に座っているときの起立。 */
+    public static PoseDefinition getStandDriver() {
+        return standDriver;
     }
 
     /** 1〜9 以外は null。 */

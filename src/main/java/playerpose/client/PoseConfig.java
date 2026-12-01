@@ -185,6 +185,8 @@ public final class PoseConfig {
         PoseDefinition watchRaise = readPose("sideWatchRaise",
                 "3 左側面監視（手上げ）（7 右側面監視（手上げ） はこの左右反転）", PoseRegistry.defaultSideWatchRaise());
         PoseRegistry.setBase(door, watch, raise, stand, watchRaise);
+        PoseRegistry.setStandDriver(readPose("standDriver",
+                "5 起立を、RTM の運転台（列車を操作する座席）で取ったときの形", PoseRegistry.defaultStandDriver()));
 
         if (config.hasChanged()) {
             config.save();
