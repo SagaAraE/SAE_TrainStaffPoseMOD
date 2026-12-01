@@ -9,6 +9,7 @@ import playerpose.common.ClientPermission;
 import org.lwjgl.input.Keyboard;
 import net.minecraftforge.event.world.WorldEvent;
 import playerpose.common.ClientPoseCache;
+import playerpose.common.Poses;
 
 /** クライアントのtick処理など。 */
 public class ClientEventHandler {
@@ -68,6 +69,7 @@ public class ClientEventHandler {
         while (PREV_POSE.isPressed()) {
             cycle(mc0, -1);
         }
+        watchDriverSeat(mc0);
 
         if (openWheelDelay < 0) {
             return;
@@ -79,6 +81,38 @@ public class ClientEventHandler {
                 openWheelIfAllowed(mc);
             }
         }
+    }
+
+    /** 運転台にいたか・飛行中だったか（前の tick の状態） */
+    private static boolean lastInCab;
+    private static boolean lastFlying;
+
+    /**
+     * 運転台（台車をクリックして乗る位置）にいる間、飛行状態に合わせてポーズを自動で切り替える。
+     * ・飛行中（乗ったままジャンプを2回ダブルタップすると飛行になる）→ 5 起立（運転台では両腕を前へ）
+     * ・着席（飛行していない）→ 解除
+     * 運転台に乗った瞬間と、飛行・着席が切り替わった瞬間だけ要求を送るので、
+     * 着席中に自分で選んだポーズはそのまま使える。
+     * 飛行中かどうかは他のプレイヤーには伝わらないので、本人のクライアントで判定してサーバーへ要求を送り、
+     * サーバーから全員に配る（他のポーズと同じ流れ）。
+     */
+    private static void watchDriverSeat(Minecraft mc) {
+        net.minecraft.client.entity.EntityClientPlayerMP player = mc.thePlayer;
+        if (player == null) {
+            lastInCab = false;
+            return;
+        }
+        boolean inCab = RtmCompat.isInDriverSeat(player);
+        boolean flying = player.capabilities.isFlying;
+        if (inCab && (!lastInCab || flying != lastFlying)) {
+            int want = flying ? Poses.STAND : Poses.NONE;
+            if (ClientPoseCache.getPose(player.getEntityId()) != want) {
+                PoseConfig.selectPose(want);
+                PoseHud.show(want);
+            }
+        }
+        lastInCab = inCab;
+        lastFlying = flying;
     }
 
     /** 矢印キーで、円形メニューの並び順に1つ進める（step=+1 時計回り / -1 反時計回り）。 */
