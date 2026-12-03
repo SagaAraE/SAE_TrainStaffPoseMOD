@@ -23,6 +23,7 @@ public final class PoseConfig {
 
     /** 手上げ（1・9）と側面監視（手上げ）（3・7） */
     private static final String DEFAULT_MIRRORED_ITEM_POSES = "1,3,7,9";
+    private static final String DEFAULT_HIDDEN_ITEM_POSES = "1,3,7";
 
     /** 設定ファイルの形式の版。3 = ポーズ番号を円形メニューの並び順に振り直した版 */
     private static final int CONFIG_VERSION = 3;
@@ -61,11 +62,13 @@ public final class PoseConfig {
 
     /** 手持ちアイテムを左右反転して描くポーズ（添字 = ポーズ番号）。 */
     private static final boolean[] MIRRORED_ITEM = new boolean[10];
+    private static final boolean[] HIDDEN_ITEM = new boolean[10];
 
     private static Configuration config;
 
     static {
-        applyMirroredItemPoses(DEFAULT_MIRRORED_ITEM_POSES);
+        parsePoseList(DEFAULT_MIRRORED_ITEM_POSES, MIRRORED_ITEM);
+        parsePoseList(DEFAULT_HIDDEN_ITEM_POSES, HIDDEN_ITEM);
     }
 
     private PoseConfig() {
@@ -86,6 +89,11 @@ public final class PoseConfig {
 
     public static boolean isItemMirrored(int pose) {
         return pose >= 1 && pose <= 9 && MIRRORED_ITEM[pose];
+    }
+
+    /** 手持ちアイテムを描かないポーズか（mirroredItemPoses より優先）。 */
+    public static boolean isItemHidden(int pose) {
+        return pose >= 1 && pose <= 9 && HIDDEN_ITEM[pose];
     }
 
     /**
@@ -139,7 +147,10 @@ public final class PoseConfig {
             }
             versionProp.set(CONFIG_VERSION);
         }
-        applyMirroredItemPoses(mirroredProp.getString());
+        parsePoseList(mirroredProp.getString(), MIRRORED_ITEM);
+        parsePoseList(config.get("general", "hiddenItemPoses", DEFAULT_HIDDEN_ITEM_POSES,
+                "手持ちアイテムを描かないポーズ番号（カンマ区切り。三人称の見た目だけ。mirroredItemPoses より優先）")
+                .getString(), HIDDEN_ITEM);
         // 0.9.2 までの持ち手の設定（回す中心と根元が同じ値だった）は使わなくなったので消す
         net.minecraftforge.common.config.ConfigCategory general = config.getCategory("general");
         general.remove("itemFlipPivotU");
@@ -224,9 +235,9 @@ public final class PoseConfig {
         return Math.abs(a - b) < 1e-4D;
     }
 
-    private static void applyMirroredItemPoses(String list) {
-        for (int i = 0; i < MIRRORED_ITEM.length; i++) {
-            MIRRORED_ITEM[i] = false;
+    private static void parsePoseList(String list, boolean[] target) {
+        for (int i = 0; i < target.length; i++) {
+            target[i] = false;
         }
         if (list == null) {
             return;
@@ -235,7 +246,7 @@ public final class PoseConfig {
             try {
                 int n = Integer.parseInt(t.trim());
                 if (n >= 1 && n <= 9) {
-                    MIRRORED_ITEM[n] = true;
+                    target[n] = true;
                 }
             } catch (NumberFormatException ignored) {
                 // 空欄や数字以外は無視

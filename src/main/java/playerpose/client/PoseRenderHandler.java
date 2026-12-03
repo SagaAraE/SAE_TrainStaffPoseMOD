@@ -13,8 +13,9 @@ import playerpose.pose.PoseRegistry;
 /**
  * プレイヤー描画の開始・終了などを見張る。
  * ・「三人称描画中」の印を立てる（一人称の腕にポーズが当たらないように）
- * ・設定で指定したポーズ（初期値：5・6 手上げ）では、手持ちアイテムを
+ * ・設定で指定したポーズ（mirroredItemPoses、初期値 1・3・7・9）では、手持ちアイテムを
  *   上げている腕に持たせ、絵を左右反転して描く（持ち手は手の位置のまま）
+ * ・hiddenItemPoses（初期値 1・3・7）のポーズでは、手持ちアイテムを描かない（こちらが優先）
  */
 public class PoseRenderHandler {
 
@@ -45,15 +46,24 @@ public class PoseRenderHandler {
             return;
         }
         int pose = PoseRenderState.resolvePose(event.entityPlayer);
-        if (pose <= 0 || !PoseConfig.isItemMirrored(pose)) {
+        if (pose <= 0) {
+            return;
+        }
+        if (flippedRenderer == null) {
+            flippedRenderer = new FlippedItemRenderer(Minecraft.getMinecraft());
+        }
+        if (PoseConfig.isItemHidden(pose)) {
+            FlippedItemRenderer.hideItems = true;
+            savedRenderer = RenderManager.instance.itemRenderer;
+            RenderManager.instance.itemRenderer = flippedRenderer;
+            return;
+        }
+        if (!PoseConfig.isItemMirrored(pose)) {
             return;
         }
         PoseDefinition def = PoseRegistry.get(pose);
         if (def == null) {
             return;
-        }
-        if (flippedRenderer == null) {
-            flippedRenderer = new FlippedItemRenderer(Minecraft.getMinecraft());
         }
         if (def.isRightArmRaised()) {
             FlippedItemRenderer.handSign = 1.0F;
@@ -85,6 +95,7 @@ public class PoseRenderHandler {
 
     private void restore() {
         FlippedItemRenderer.clearArmDirection();
+        FlippedItemRenderer.hideItems = false;
         if (savedRenderer != null) {
             RenderManager.instance.itemRenderer = savedRenderer;
             savedRenderer = null;

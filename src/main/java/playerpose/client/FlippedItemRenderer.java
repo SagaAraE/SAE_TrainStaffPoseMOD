@@ -47,6 +47,9 @@ public class FlippedItemRenderer extends ItemRenderer {
      */
     public static float handSign = 1.0F;
 
+    /** true の間は手持ちアイテムを何も描かない（hiddenItemPoses のポーズ） */
+    public static boolean hideItems;
+
     /** 腕の長い方向（視点の座標系）。求められなかったときは null */
     private static float[] armDirEye;
 
@@ -76,6 +79,9 @@ public class FlippedItemRenderer extends ItemRenderer {
 
     @Override
     public void renderItem(EntityLivingBase entity, ItemStack stack, int pass) {
+        if (hideItems) {
+            return; // 見た目だけ消す（持ったまま・使える）
+        }
         if (!canFlip(stack)) {
             super.renderItem(entity, stack, pass);
             return;
